@@ -5,10 +5,10 @@
 | Archivo | Para qué |
 |---|---|
 | `Ficha-tecnica-PullBear.html` | La herramienta (un único archivo, sin servidor). Se abre en el navegador. Es también el código fuente completo. |
-| `Guia-Ficha-Tecnica.md` | Esta guía: arquitectura, capacidades, API para agentes, reglas y el script de automatización. |
-| `Guia-Ficha-Tecnica.pdf` | La misma guía en PDF (para quien no pueda leer `.md`). |
+| `Guia-Ficha-Tecnica.md` | Esta guía: arquitectura, capacidades, API para agentes, **skill del agente**, reglas y el script de automatización. |
+| `Guia-Ficha-Tecnica.pdf` | La misma guía en PDF. |
 
-Build descrita: **22-dic-a**. La interfaz de las personas no cambia: la API de agentes es aditiva.
+Build descrita: **22-dic-b**. La interfaz de las personas no cambia salvo lo indicado en «Novedades»; la API de agentes es aditiva.
 
 ---
 
@@ -17,24 +17,24 @@ Build descrita: **22-dic-a**. La interfaz de las personas no cambia: la API de a
 Hay dos trabajos distintos; identifica cuál te piden.
 
 ## A) Crear o rellenar fichas (lo habitual)
-1. No modifiques el HTML. Usa `window.PBAgent` (parte 4) o el script del apéndice A.
-2. Escribe un `spec.json` (esquema: apéndice C, ejemplo: apéndice D) y ejecuta `python3 ficha_agent.py run spec.json --out salida/`.
-3. Si algo falla, el informe trae `error` y `hint` con las opciones válidas: corrige y repite. **No adivines nombres**: `python3 ficha_agent.py eval "PBAgent.describe()"` o `"PBAgent.state()"`.
-4. Antes de dar la ficha por buena: `validate()` sin faltantes y revisa el PDF (páginas y campos).
-5. **Los datos que no te den no se inventan**: déjalos vacíos (el PDF pone «Sin especificar»). No reutilices datos de otra prenda. No cambies plantillas ni departamentos sin que te lo pidan.
-6. Si no puedes ejecutar Chrome/Python: entrega el `spec.json` y las instrucciones de ejecución; no finjas haber generado el PDF.
+1. No modifiques el HTML. Sigue la **skill del apéndice E** (reglas de contenido, Pixia, montaje, medidas, verificación y checklist de entrega).
+2. Escribe un `spec.json` (esquema: apéndice C; ejemplo: apéndice D) y ejecuta `python3 ficha_agent.py check spec.json` y luego `python3 ficha_agent.py run spec.json --out salida/ --profile .fichas --preview` (script: apéndice A).
+3. Sin Python/Chrome: abre el HTML en un navegador, pulsa el botón **{ }** «Importar ficha desde JSON», pega el `spec.json`, añade las imágenes con el mismo nombre y pulsa «Crear ficha».
+4. Si algo falla, el informe trae `error` y `hint` con las opciones válidas: corrige y repite. **No adivines nombres**.
+5. **Los datos que no te den no se inventan**: «TO CONFIRM». Revisa **cada página** del PDF (previews) antes de entregar.
+6. Si no puedes ejecutar nada: entrega el `spec.json` y las instrucciones; no finjas haber generado el PDF.
 
 ## B) Modificar la herramienta (código)
-1. Lee la parte 2 (arquitectura): el código son líneas larguísimas organizadas en **capas de parches**; una función puede estar envuelta decenas de veces. Antes de cambiar una función, busca **todas** sus asignaciones (`nombre=function`) y añade tu capa al final de su bloque.
+1. Lee la parte 2: el código son líneas larguísimas organizadas en **capas de parches**; una función puede estar envuelta decenas de veces. Antes de cambiar una función, busca **todas** sus asignaciones (`nombre=function`) y añade tu capa al final de su bloque.
 2. Los comentarios `/* ===== título ===== */` delimitan cada capa (apéndice B).
-3. **Sin cambios de interfaz** salvo petición expresa. Prueba siempre después (ver parte 6: no hay suite en este paquete; usa el script del apéndice A con el ejemplo del apéndice D como prueba mínima, y abre la ficha para revisar lo tocado).
-4. No añadas dependencias (todo es JavaScript sin librerías, salvo pdf-lib ya incluida).
+3. **Sin cambios de interfaz** salvo petición expresa. Prueba después con el ejemplo del apéndice D y abre la ficha en ES y EN.
+4. No añadas dependencias (solo pdf-lib, ya incluida).
 
 ---
 
 # 1. Qué es y qué hace
 
-Estado a la build **22-dic-a** (= 21-dic-f + API de agentes). Probado con 29 pruebas de extremo a extremo en Chrome (no incluidas en este paquete).
+Estado a la build **22-dic-b**. Probado con 30 pruebas de extremo a extremo en Chrome (no incluidas en este paquete).
 
 ## Pantalla de fichas (portal)
 | Herramienta | Qué hace | Notas |
@@ -68,8 +68,20 @@ Estado a la build **22-dic-a** (= 21-dic-f + API de agentes). Probado con 29 pru
 | Diseño | Cabecera con color y versión, estado de cada campo, «Sin especificar» en vacíos, numeración y enlaces |
 | Hoja de cambios | Opcional: resumen minimalista V anterior › V actual (puntos de color, miniaturas antes→ahora, texto tachado, «p. N» con enlace; imágenes idénticas se agrupan ×N) |
 
-## API para agentes (nuevo, 22-dic-a)
-`window.PBAgent` + `ficha_agent.py`: crear fichas, rellenar campos, trims, colores, imágenes y exportar PDF sin usar la interfaz. Ver la parte 4.
+## Novedades 22-dic-b
+| Herramienta | Qué hace |
+|---|---|
+| Tabla de medidas | Icono de regla en la cabecera: puntos de medida, tolerancia, talla base y gradación (tallas calculadas), plantillas por familia (camiseta, sudadera, top y braga de bikini, pantalón). Sale como página «Medidas» en el PDF |
+| Importar ficha desde JSON | Botón { } en la pantalla de fichas: ficha completa (cabecera, colores, campos, medidas, imágenes) en un paso, con progreso |
+| Restaurar copia → Fusionar | Añade las fichas que no tienes sin pisar las existentes (o «Sustituir todo») |
+| Imágenes | Las grandes se guardan comprimidas (JPEG/WebP, máx. 3200 px); aviso «Procesando imagen…»; evento `pb:image-ready` |
+| Colores | Por hex: sugiere el código Inditex más cercano y el nombre en inglés. Cada color tiene su mesa de imágenes; al añadir un color se copian campos e imágenes |
+| Departamentos | Swimwear SRA/CRO, STWD SRA/CRO y Otro (también en el campo Departamento de la ficha) |
+| Plantilla «Ficha completa» | Para todos los departamentos: Sketch «Descripción / medidas», Trims con Tipo/Referencia/Medida/Cantidad/Proveedor, Print con Rapport y Colores del estampado, Tejido con Composición y Peso |
+| PDF | En PDF de varios colores todas las páginas llevan la misma versión y el idioma es consistente (el segundo color salía a medias en español: corregido) |
+
+## API para agentes (22-dic-a)
+`window.PBAgent` + `agent/ficha_agent.py`: crear fichas, rellenar campos, trims, colores, imágenes y exportar PDF sin usar la interfaz. Ver la parte 4.
 
 ## Limitaciones conocidas
 - Los datos son locales a cada navegador; no hay sincronización.
@@ -126,22 +138,25 @@ Los datos NO se comparten entre navegadores ni entre archivos HTML distintos (or
 ## Mapa de funciones clave
 | Área | Funciones |
 |---|---|
-| Guardado y pintado | `persist()`, `render()`, `pgLayerBuild(true)` (hojas), `saveColorState()` |
+| Guardado y pintado | `persist()`, `render()`, `pgLayerBuild(true)`, `saveColorState()` |
 | Proyectos | `createPortalProject`, `openPortalProject`, `projObj()`, `savePortalProjects()` |
-| Estructura | `structure()`, `structCreateSection(nombre, campos)`, `structHideSection(i)`, `structRestore(clave)`, `structTitleOf(g)`, `structHiddenGroup(g)` |
+| Estructura | `structure()`, `structCreateSection`, `structHideSection`, `structRestore`, `structTitleOf`, `structHiddenGroup` |
 | Bloques | `addBlock(gi, tipoTrim)`, `ghostBuild`, `ghostMaterialize` |
-| Colores | `colorOptions`, `selectedColors`, `activateColor(id,true)`, `colorVariantKey`, `scopeCreateColorSheet`, `openColorDialog` |
-| Imágenes y mesa | `boardAddImage(src,at)`, `boardAddSvgVector`, `boardAddFiles`, `BOARD`, `PG`, `pgCenter(vista,true)` |
+| Colores | `colorOptions`, `selectedColors`, `activateColor`, `colorVariantKey`, `scopeCreateColorSheet`, `openColorDialog`, `PG_INDITEX` (código → [nombre, hex]) |
+| Imágenes y mesa | `boardAddImage(src,at)` (emite `pb:image-ready`), `boardAddSvgVector`, `boardAddFiles`, `BOARD`, `PG`, `pgCenter`; cada color tiene su propia mesa (`pgBoardKey`) |
 | Plantillas y departamentos | `TPL_BUILTIN`, `tplLoad()`, `PB_DEPS`, `pbDepGet()`, `PB_HIDE_NOW` |
 | Versiones | `captureVersionSnapshot`, `putVersionSnapshot`, `saveCurrentVersionSnapshot`, `compareSnapshotContent` |
-| PDF | `buildExportPagePlan(color)`, `startPdfExport(color, claves, alTerminar)`, `drawExportPdfPage`, `getPdfVersionChangeSet`, `layoutPdfChangePages`, `drawVersionChangesPdfPages`, `pdfPageKey` |
-| Idiomas | `I18N_EXACT`, `I18N_RX`, `I18N_PREFIX`, `I18N_INP`, `i18nTr` |
-| Agentes | `window.PBAgent` (marcador «API PARA AGENTES»), `window.__pbCapture` (recoge los bytes del PDF) |
+| PDF | `buildExportPagePlan`, `startPdfExport(color, claves, alTerminar)`, `drawExportPdfPage`, `pbMeasureLayout`/`pbDrawMeasures` (hoja de medidas), `getPdfVersionChangeSet`, `drawVersionChangesPdfPages`, `pdfPageKey` |
+| Medidas | `structure().measures`, `window.pbMeasures`, `pbMeasOpen()` |
+| Copia de seguridad | `window.pbStorage` (exportAll/importAll/flush), `window.pbBackupMerge` |
+| Agentes | `window.PBAgent`, `window.__pbCapture` (recoge los bytes del PDF), `pbJsonImportOpen()` |
+| Idiomas | `I18N_EXACT`, `I18N_RX`, `I18N_PREFIX`, `I18N_INP`, `i18nTr` (el PDF pasa por `safePdfText`: «×» se convierte en «x», emoji/CJK en «?») |
 
 ## Almacenamiento: claves de localStorage
 - `pb-backup-last`
 - `pb-backup-meta`
 - `pb-backup-msg`
+- `pb-backup-status`
 - `pb-canvas`
 - `pb-canvas-pref`
 - `pb-cap-shape`
@@ -254,10 +269,9 @@ Los datos NO se comparten entre navegadores ni entre archivos HTML distintos (or
 
 # 3. Estado del código y limpieza
 
-- Radiografía: HTML 8,7 MB (6,5 MB son imágenes base64; JS ≈ 1,1 MB; CSS ≈ 0,8 MB); ~1.200 funciones; **233 envolturas de parche sobre 132 funciones** (las más envueltas: `pgLayerBuild` ×15, `boardDrawObject` ×8, `pbhRender` ×8, `boardRedraw` ×7, `pgLayerPos` ×7, `tplRender` ×7); CSS con ~7.800 `!important` y ~3.300 selectores `html body …`.
-- Código muerto casi nulo: se eliminaron las 4 únicas funciones sin uso (`pbA4BtnOld`, `pcfMakeColor`, `pbDepAddChip`, `pbDepCount`); quedan 3 bloques `if(false)` en el PDF.
-- La deuda real son las **capas**. Plan seguro: fusionar envolturas **una función cada vez** (`pgLayerBuild`, `boardDrawObject`, `pbhRender`, `boardRedraw`, `pgLayerPos`, `tplRender`), con una prueba que fije su salida antes y después; después reducir el CSS pisado y quitar los `if(false)`.
-- La 22-dic-a es idéntica a la 21-dic-f salvo el módulo `PBAgent` y una rama `else if(window.__pbCapture)` en la exportación a PDF.
+- Radiografía: HTML ≈ 8,9 MB (6,5 MB son imágenes base64; JS ≈ 1,2 MB; CSS ≈ 0,8 MB); ~1.200 funciones; **233 envolturas de parche sobre 132 funciones** (`pgLayerBuild` ×15, `boardDrawObject` ×8, `pbhRender` ×8, `boardRedraw` ×7, `pgLayerPos` ×7, `tplRender` ×7); CSS con ~7.800 `!important`.
+- Código muerto casi nulo (4 funciones eliminadas; quedan 3 bloques `if(false)` en el PDF). La deuda real son las **capas**; plan: fusionarlas una función cada vez con una prueba que fije su salida antes y después.
+- Los módulos nuevos (API de agentes, importación JSON, medidas) están en bloques propios, sin tocar capas antiguas salvo parches mínimos y localizados (captura de PDF, hoja de medidas, versión única en PDFs multicolor, fusión de copias).
 
 ---
 
@@ -266,13 +280,13 @@ Los datos NO se comparten entre navegadores ni entre archivos HTML distintos (or
 Permite que un agente (p. ej. Claude) cree y rellene fichas sin manejar la interfaz. **No cambia nada de lo que ve o hace una persona**: son funciones nuevas que reutilizan las mismas internas que la interfaz.
 
 ## Dos formas de usarla
-1. **CLI (recomendada)**: `python3 ficha_agent.py run spec.json --out salida/` (el script completo está en el apéndice A) → abre Chrome sin ventana, aplica el JSON, escribe los PDF y devuelve un informe JSON. Requiere Python 3 y Chrome.
+1. **CLI (recomendada)**: `python3 ficha_agent.py run spec.json --out salida/ --preview` → abre Chrome sin ventana, aplica el JSON, escribe los PDF y devuelve un informe JSON. Requiere Python 3 y Chrome.
 2. **En el navegador / Playwright / CDP**: abre `Ficha-tecnica-PullBear.html` y llama `await PBAgent.<método>(…)`.
 
 Todos los métodos son `async` y devuelven `{ok:true,…}` o `{ok:false,error,hint}`. El `hint` lista las opciones válidas (secciones, bloques, campos, plantillas…): **léelo y corrige**, no adivines.
 
 ## Orden recomendado
-`setDepartment` → `createProject` → `addColor`(s) → `addSection`/`hideSection` → `addBlock`(s) → `setFields` → `addImage` → `validate` → `exportPdf`.
+`setDepartment` → `createProject` → `addSection`/`hideSection` → `addBlock`(s) → `setFields` → `setMeasures` → `addImage` → **`addColor`(s) al final** (copian campos e imágenes) → `fillMissing` → `validate` → `exportPdf`. `apply` lo hace así.
 Mejor aún: describe todo en un `spec` y usa `apply`.
 
 ## Métodos
@@ -291,12 +305,16 @@ Mejor aún: describe todo en un `spec` y usa `apply`.
 | `removeBlock({section,block})` | | |
 | `addSection({name, fields[]})` | crea una página propia | |
 | `hideSection(name)` / `showSection(name)` | | |
-| `addColor({code, name?, hex?})` | `code` = código Inditex (ej. `800`, `250`) | `{colors[]}` |
+| `addColor({code?, hex?, name?, mode?})` | `code` = código Inditex (`800`) **o** `hex` (elige el código más cercano y propone el nombre en inglés); `mode:"empty"` = color vacío (por defecto copia campos e imágenes del actual) | `{colors[], suggestion}` |
+| `nearestColor({hex, n?})` | los n códigos Inditex más cercanos (con `nameEn`, `hex`, `distance`) | `{suggestions[]}` |
 | `colors()` / `selectColor(id)` | | |
-| `addImage({page, src})` | `page` = nombre de la hoja (`Diseño`, `Sketch`, `Fabric`…); `src` = data:URL de imagen o texto SVG (el CLI acepta rutas y URLs) | |
+| `addImage({page, src, colors?})` | `page` = nombre de la hoja (`Diseño`, `Sketch`, `Fabric`…); `src` = data:URL de imagen o texto SVG (el CLI acepta rutas y URLs) | |
+| `setMeasures({family?, unit?, sizes?, base?, points?, note?, clear?})` / `getMeasures()` / `measureTemplates()` | tabla de medidas; `family`: `tshirt|hoodie|bikinitop|bikinibottom|pants` (puntos con valor «TO CONFIRM»); cada punto `{name, tol, base, grade, values?}`: las tallas se calculan como base ± gradación por talla (`values` anula una talla) | `{measures}` |
+| `fillMissing(texto?)` | rellena los campos obligatorios vacíos (por defecto «TO CONFIRM») | `{filled}` |
 | `validate()` | — | `{complete, missing[]}` |
+| `exportBackup()` / `mergeBackup(json)` | toda la biblioteca en un JSON / fusionar una copia sin pisar lo existente | `{filename,json,fichas}` / `{nuevas,yaExistian}` |
 | `saveVersion()` | — | guarda la versión en el historial |
-| `exportPdf({colors?, lang?, includeChanges?, merge?, pages?})` | `colors`: `"all"` (def.) o `["pt-800"]`; `lang`: `es|en` (def. en); `merge:true` = un solo PDF con todos los colores | `{files:[{color,filename,bytes,base64}]}` |
+| `exportPdf({colors?, lang?, includeChanges?, merge?, pages?})` | `colors`: `"all"` (def.), `"first"` o `["pt-800"]`; `lang`: `es|en` (def. en); `merge:true` = un solo PDF con todos los colores | `{files:[{color,filename,bytes,base64}]}` |
 | `apply(spec)` | ver abajo | `{log[], validation, files?}` |
 
 ### `spec` para `apply` / CLI (esquema en el apéndice C)
@@ -318,8 +336,7 @@ Mejor aún: describe todo en un `spec` y usa `apply`.
 Con la CLI: `--profile carpeta` conserva las fichas entre ejecuciones (sin él, cada ejecución empieza vacía).
 
 ## Cosas que conviene saber (el modelo no es obvio)
-- **Colores**: cada color tiene su propia hoja. `setField/setFields/addBlock/removeBlock` se aplican **a todos los colores** por defecto (`colors:["pt-800"]` o `"active"` para limitar). Los ids de color son `pt-<código>` salvo el primero (`base`).
-- **Imágenes**: la mesa es común a todos los colores; `addImage` se hace **una vez**.
+- **Colores**: cada color tiene su propia hoja **y su propia mesa de imágenes**. `setField/setFields/addBlock/removeBlock/addImage` se aplican **a todos los colores** por defecto (`colors:["pt-800"]` o `"active"` para limitar). Al añadir un color nuevo se **copian** campos e imágenes del actual (por eso los colores van al final). Ids: `pt-<código>` salvo el primero (`base`); consúltalos con `colors()`.
 - **Campos obligatorios**: Referencia, Departamento, Temporada y Fecha (Diseño) y «Referencia del tejido» (plantilla estándar) deben tener valor para exportar «completa»; `validate()` los lista. El PDF se genera igualmente, pero la interfaz avisaría.
 - **Páginas vacías no salen** en el PDF.
 - **Campos por bloque**: los trae la plantilla; `addBlock` devuelve su lista. En Trims: Botón (Tamaño, Acabado, Descripción, Color, Referencia), Cremallera (Carro, Teeth, Puller, Tape), Hilo (Código, Color, Acabado, Longitud de puntada), Otro (Descripción, Referencia, Color, Acabado, Medidas). Una plantilla puede cambiarlos.
@@ -327,22 +344,31 @@ Con la CLI: `--profile carpeta` conserva las fichas entre ejecuciones (sin él, 
 - **Idioma del PDF**: inglés por defecto; los textos que escribas se respetan tal cual.
 - **Tiempo**: cada color añadido o cambiado cuesta ~1 s; un PDF de 2 colores ~5 s.
 
+## Medidas (hoja «Medidas»)
+Tabla de puntos de medida (ID, descripción, tolerancia, tallas, talla base resaltada) que sale como página del PDF tras las demás hojas. Editor en la herramienta: icono de regla de la cabecera. Cálculo: `talla = base + gradación × (posición − posición de la base)`; un valor escrito en una talla se respeta. Plantillas por familia (puntos sin valores).
+
+## Importar desde la interfaz
+Botón **{ }** en la pantalla de fichas: pega el JSON (o «Cargar .json»), añade las imágenes con el mismo nombre que usa el JSON (o usa URLs/data:URL) y «Crear ficha»; muestra el progreso paso a paso y ofrece el PDF. Enlace directo: `Ficha-tecnica-PullBear.html#spec=<JSON en base64url>&run=1`. Eventos para scripts: `pb:image-ready`, `pb:agent-progress`.
+
+## Calidad y límites
+- Imágenes: las de más de ~1,2 MB se guardan como JPEG/WebP (calidad .92, máx. 3200 px; los PNG con transparencia como WebP). Las subidas desde la interfaz admiten hasta 3200 px.
+- Los textos del PDF solo admiten caracteres latinos (emoji y CJK salen como «?»).
+- El PDF de varios colores usa el mismo número de versión en todas las páginas (la versión se guarda al terminar).
+- `--preview` del CLI genera un PNG por página para revisarlas.
+
 ## Qué NO hace (todavía)
 Anotaciones numeradas ligadas a bloques, dibujo de formas, edición de trazos SVG, cuadrículas de casillas, restaurar/compartir copias de seguridad. Para eso, usar la interfaz.
 
 ---
 
-# 5. Reglas de uso con datos reales
-- Referencia/modelo es obligatoria al crear. Departamento, Temporada y Fecha (Diseño) y «Referencia del tejido» son campos obligatorios para una ficha completa.
-- Un color nuevo tarda ~1 s en prepararse; evita crear colores que no se van a usar.
-- No guardes en la ficha datos de otras prendas ni «de ejemplo».
-- Las fichas viven en el navegador: con la CLI usa `--profile carpeta` si quieres editarlas después; sin él cada ejecución empieza vacía.
+# 5. Novedades de la build 22-dic-b (respecto a la 22-dic-a)
+Tabla de medidas · importación JSON · fusionar copias · imágenes comprimidas con evento «imagen lista» · colores por hex con código Inditex más cercano y nombre en inglés · mesa de imágenes por color (se copia al añadir color) · departamentos Swimwear/STWD/Otro · plantilla «Ficha completa» · versión única y PDF multicolor siempre en inglés (corregido un fallo: el segundo color salía a medias en español) · CLI: `check`, `--preview`, `backup`, `merge` · skill reescrita.
 
-# 6. Cómo comprobar que algo funciona
-1. Ejecuta el ejemplo del apéndice D: debe terminar con `"ok": true`, `validation.complete: true` y un PDF de 10 páginas (5 por color: Design, Sketch, Fabric, Construcción, Trims).
-2. Abre el PDF: cabecera con color y versión, campos con su estado (aro gris / check verde / cruz roja), imagen en Sketch.
-3. Para cambios de código: repite 1 y 2, abre la ficha en el navegador y recorre lo tocado en ES y en EN.
-(La suite completa de 29 pruebas en Chrome existe en el repositorio de trabajo, no en este paquete.)
+## Lo que ya existía y conviene saber
+Pegar imágenes (Cmd+V) y arrastrar archivos sobre la mesa ya funcionan; el selector de archivos no es la única vía. Las hojas tienen identificador estable (`data-pgv`, p. ej. `sketch`, `denim`, `trims`) y la API las direcciona por nombre. Los diálogos de arranque recuerdan la respuesta (`?dep=<id>` fija el departamento). La hoja de cambios del PDF es opcional.
+
+## Pendiente (propuesto, no hecho)
+Modo «imagen grande» (una hoja de plano ocupando todo el ancho: hoy la imagen se limita a la zona izquierda de la hoja, ~65 % del ancho; hay que ampliar la casilla de la mesa) · Cotas dibujables sobre el sketch enlazadas a la tabla de medidas · vista de rejilla de todas las hojas y navegación con teclas · botón «Generar con Pixia» dentro de cada hoja · sketch con capas · rapport y posición con medidas HPS/CF como campos con lógica propia · un único almacén entre HTML distintos (limitación del navegador: usa siempre la misma URL/archivo y la copia de seguridad con «Fusionar»).
 
 ---
 
@@ -356,9 +382,12 @@ Solo usa la biblioteca estándar de Python y Chrome/Chromium instalado.
 
   python3 ficha_agent.py describe                      # qué se puede hacer (JSON)
   python3 ficha_agent.py run spec.json --out salida/   # crea/edita la ficha y exporta los PDF
+  python3 ficha_agent.py check spec.json               # valida el JSON sin abrir Chrome
+  python3 ficha_agent.py backup --profile .fichas --out entrega/      # guarda TODA la biblioteca en un .json
+  python3 ficha_agent.py merge copia.json --profile .fichas          # fusiona una copia (no pisa lo que ya hay)
   python3 ficha_agent.py eval "PBAgent.state()"        # una llamada suelta (JS)
 
-Opciones: --html RUTA  (por defecto, el HTML que está junto a este script)
+Opciones: --preview (un PNG por página del PDF)  --html RUTA  (por defecto, el HTML que está junto a este script)
           --profile DIR (si se indica, las fichas se guardan ahí y persisten entre ejecuciones)
 Solo usa la biblioteca estándar de Python y Chrome/Chromium instalado."""
 import argparse,base64,json,mimetypes,os,shutil,socket,struct,subprocess,sys,tempfile,time,urllib.request,hashlib,re
@@ -436,6 +465,10 @@ class Browser:
             time.sleep(.3)
         self.cdp.js("localStorage.setItem('pb-recover-asked-v1','1');localStorage.setItem('pb-tpl-adopt-asked-v1','1');1")
     def close(self):
+        try:
+            self.cdp.js("window.pbStorage&&window.pbStorage.flush?window.pbStorage.flush().then(()=>1):1");time.sleep(1.2)
+            self.cdp.call("Browser.close");self.p.wait(15)
+        except Exception:pass
         try:self.p.terminate();self.p.wait(10)
         except Exception:pass
         if self.tmp:shutil.rmtree(self.tmp,ignore_errors=True)
@@ -455,27 +488,82 @@ def inline_images(spec,base):
         im["src"]="data:%s;base64,%s"%(mime,base64.b64encode(data).decode())
     return spec
 
+
+DEPS=["pacific-sra","prenda-exterior-sra","plana-sra","denim-sra","tricot-sra","circular-sra","complementos-sra","complementos-cro","denim-cro","circular-cro","plana-cro","tricot-cro","swimwear-sra","swimwear-cro","stwd-sra","stwd-cro","otro"]
+KEYS={"department","project","open","colors","sections","blocks","fields","measures","images","requireComplete","saveVersion","fillMissing","export"}
+def lint_spec(spec,base):
+    """Errores que se pueden detectar sin abrir Chrome (para corregir rápido)."""
+    e=[]
+    for k in spec:
+        if k not in KEYS:e.append("Clave desconocida «%s». Válidas: %s"%(k,", ".join(sorted(KEYS))))
+    if spec.get("department") and spec["department"] not in DEPS:e.append("department «%s» no existe. Válidos: %s"%(spec["department"],", ".join(DEPS)))
+    if not spec.get("open") and not (spec.get("project") or {}).get("model"):e.append("Falta project.model (referencia del producto) o «open».")
+    for i,c in enumerate(spec.get("colors",[]) or []):
+        if not (c.get("code") or c.get("hex")):e.append("colors[%d]: falta code (código Inditex) o hex"%i)
+        if c.get("hex") and not re.match(r"^#[0-9a-fA-F]{6}$",c["hex"]):e.append("colors[%d].hex debe ser #RRGGBB"%i)
+    for i,b in enumerate(spec.get("blocks",[]) or []):
+        if not b.get("section"):e.append("blocks[%d]: falta section"%i)
+        if b.get("trim") and b["trim"] not in ("Botón","Cremallera","Hilo","Otro"):e.append("blocks[%d].trim «%s»: usa Botón, Cremallera, Hilo u Otro"%(i,b["trim"]))
+    for i,im in enumerate(spec.get("images",[]) or []):
+        s=im.get("src","")
+        if not im.get("page"):e.append("images[%d]: falta page (Diseño, Sketch, Fabric…)"%i)
+        if not s:e.append("images[%d]: falta src"%i)
+        elif not (s.startswith("data:") or s.lstrip().startswith("<svg") or re.match(r"https?://",s)):
+            pth=s if os.path.isabs(s) else os.path.join(base,s)
+            if not os.path.exists(pth):e.append("images[%d]: no existe el archivo %s"%(i,pth))
+    m=spec.get("measures")
+    if m and not (m.get("points") or m.get("family")):e.append("measures: pasa points[] o family (tshirt|hoodie|bikinitop|bikinibottom|pants)")
+    ex=spec.get("export") or {}
+    if ex.get("lang") and ex["lang"] not in ("es","en"):e.append("export.lang debe ser es o en")
+    return e
+
+def previews(b,files,outdir):
+    """Convierte cada página de los PDF en PNG para revisarlas (a ojo o con visión)."""
+    out=[];b.cdp.call("Emulation.setDeviceMetricsOverride",{"width":1300,"height":960,"deviceScaleFactor":1,"mobile":False})
+    for f in files:
+        n=int(b.cdp.js("(async()=>{var b=Uint8Array.from(atob(%s),c=>c.charCodeAt(0));return (await PDFLib.PDFDocument.load(b)).getPageCount()})()"%json.dumps(base64.b64encode(open(f["path"],"rb").read()).decode())))
+        stem=os.path.splitext(os.path.basename(f["path"]))[0];f["pages"]=n;f["previews"]=[]
+        for p in range(1,n+1):
+            b.cdp.call("Page.navigate",{"url":"file://%s?p=%d#page=%d&zoom=page-fit&pagemode=none&toolbar=0"%(os.path.abspath(f["path"]),p,p)});time.sleep(2.2)
+            png=b.cdp.call("Page.captureScreenshot",{"format":"png"})["result"]["data"]
+            path=os.path.join(outdir,"%s-p%02d.png"%(stem,p));open(path,"wb").write(base64.b64decode(png));f["previews"].append(path)
+    return out
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd",choices=["describe","run","eval"]);ap.add_argument("arg",nargs="?")
+    ap.add_argument("cmd",choices=["describe","run","eval","check","backup","merge"]);ap.add_argument("arg",nargs="?")
     ap.add_argument("--html",default=os.path.join(HERE,"Ficha-tecnica-PullBear.html"))
-    ap.add_argument("--out",default="salida");ap.add_argument("--profile");ap.add_argument("--show",action="store_true")
+    ap.add_argument("--out",default="salida");ap.add_argument("--profile");ap.add_argument("--show",action="store_true");ap.add_argument("--preview",action="store_true",help="guarda un PNG por página del PDF para revisarlas")
     a=ap.parse_args()
     if not os.path.exists(a.html):sys.exit("No existe la ficha: "+a.html+" (indica --html con la ruta de la ficha)")
+    if a.cmd=="check":
+        spec=json.load(open(a.arg,encoding="utf-8"));er=lint_spec(spec,os.path.dirname(os.path.abspath(a.arg)))
+        print(json.dumps({"ok":not er,"errors":er},ensure_ascii=False,indent=1));sys.exit(1 if er else 0)
     b=Browser(a.html,a.profile,a.show)
     try:
         if a.cmd=="describe":
             print(b.cdp.js("JSON.stringify(PBAgent.describe(),null,1)"))
+        elif a.cmd=="backup":
+            r=json.loads(b.cdp.js("(async()=>JSON.stringify(await PBAgent.exportBackup()))()"))
+            if not r.get("ok",True):sys.exit(r.get("error"))
+            os.makedirs(a.out,exist_ok=True);path=os.path.join(a.out,r["filename"]);open(path,"w",encoding="utf-8").write(r["json"])
+            print(json.dumps({"ok":True,"path":path,"fichas":r["fichas"],"bytes":r["bytes"]},ensure_ascii=False,indent=1))
+        elif a.cmd=="merge":
+            data=open(a.arg,encoding="utf-8").read()
+            r=json.loads(b.cdp.js("(async()=>JSON.stringify(await PBAgent.mergeBackup(%s)))()"%json.dumps(data)));print(json.dumps(r,ensure_ascii=False,indent=1))
         elif a.cmd=="eval":
             print(b.cdp.js("(async()=>JSON.stringify(await (%s),null,1))()"%a.arg))
         else:
-            spec=json.load(open(a.arg,encoding="utf-8"));spec=inline_images(spec,os.path.dirname(os.path.abspath(a.arg)))
+            spec=json.load(open(a.arg,encoding="utf-8"));er=lint_spec(spec,os.path.dirname(os.path.abspath(a.arg)))
+            if er:print(json.dumps({"ok":False,"errors":er},ensure_ascii=False,indent=1));sys.exit(1)
+            spec=inline_images(spec,os.path.dirname(os.path.abspath(a.arg)))
             r=json.loads(b.cdp.js("(async()=>JSON.stringify(await PBAgent.apply(%s)))()"%json.dumps(spec)))
             files=r.pop("files",None) or []
             os.makedirs(a.out,exist_ok=True)
             for f in files:
                 path=os.path.join(a.out,f["filename"]);open(path,"wb").write(base64.b64decode(f["base64"]));f["path"]=path;f.pop("base64")
             r["files"]=files
+            if a.preview and files:previews(b,files,a.out)
             print(json.dumps(r,ensure_ascii=False,indent=1))
             if not r.get("ok",True):sys.exit(1)
     finally:b.close()
@@ -670,92 +758,419 @@ Para localizar una capa: `grep -n "título de la sección" Ficha-tecnica-PullBea
 - resumen de cambios: la misma imagen repetida en la mesa cuenta como un solo cambio (con ×N)
 - PDF: cambiar de proveedor sin cerrar el diálogo
 - «Exportar a PDF» con pestañas de proveedor
+- importar una ficha completa desde JSON (portal): cabecera, colores, campos, medidas e imágenes en un paso
+- hoja de medidas: tabla de puntos de medida con tallas, base y gradación (editor, PDF y API)
 
 # Apéndice C — esquema del `spec.json`
 
 ```json
 {
  "$schema": "http://json-schema.org/draft-07/schema#",
- "title": "Especificación de una ficha técnica Pull&Bear (ficha_agent.py run / PBAgent.apply)",
+ "title": "Especificación de una ficha técnica Pull&Bear (agent/ficha_agent.py run / PBAgent.apply)",
  "type": "object",
  "properties": {
-  "department": {"type": "string", "enum": ["pacific-sra","prenda-exterior-sra","plana-sra","denim-sra","tricot-sra","circular-sra","complementos-sra","complementos-cro","denim-cro","circular-cro","plana-cro","tricot-cro"], "description": "Filtra las plantillas disponibles"},
-  "project": {"type": "object", "required": ["model"], "properties": {"model": {"type": "string"}, "style": {"type": "string"}, "season": {"type": "string"}, "supplier": {"type": "string"}, "template": {"type": "string", "description": "Nombre o id de plantilla; vacío = Estándar"}}},
-  "open": {"type": "string", "description": "Abre una ficha existente (id o nombre) en lugar de crearla (requiere --profile)"},
-  "colors": {"type": "array", "items": {"type": "object", "required": ["code"], "properties": {"code": {"type": "string", "description": "Código Inditex, p. ej. 800"}, "name": {"type": "string"}, "hex": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}}}},
-  "sections": {"type": "array", "items": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}, "fields": {"type": "array", "items": {"type": "string"}}, "hide": {"type": "boolean"}, "show": {"type": "boolean"}}}},
-  "blocks": {"type": "array", "items": {"type": "object", "required": ["section"], "properties": {"section": {"type": "string"}, "trim": {"enum": ["Botón","Cremallera","Hilo","Otro"]}, "name": {"type": "string"}, "fields": {"type": "object", "additionalProperties": {"$ref": "#/definitions/valor"}}, "colors": {}}}},
-  "fields": {"type": "object", "description": "{Sección:{Bloque:{Campo: valor}}}", "additionalProperties": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {"$ref": "#/definitions/valor"}}}},
-  "images": {"type": "array", "items": {"type": "object", "required": ["page", "src"], "properties": {"page": {"type": "string", "description": "Hoja: Diseño, Sketch, Fabric, Lining, Trims…"}, "src": {"type": "string", "description": "Ruta local, URL, data:URL o texto SVG"}}}},
-  "requireComplete": {"type": "boolean", "description": "Falla si faltan campos obligatorios"},
-  "saveVersion": {"type": "boolean"},
-  "export": {"type": "object", "properties": {"colors": {"anyOf": [{"const": "all"}, {"type": "array", "items": {"type": "string"}}]}, "lang": {"enum": ["es","en"]}, "includeChanges": {"type": "boolean"}, "merge": {"type": "boolean"}, "pages": {"type": "array", "items": {"type": "string"}}}}
+  "department": {
+   "type": "string",
+   "enum": [
+    "pacific-sra",
+    "prenda-exterior-sra",
+    "plana-sra",
+    "denim-sra",
+    "tricot-sra",
+    "circular-sra",
+    "complementos-sra",
+    "complementos-cro",
+    "denim-cro",
+    "circular-cro",
+    "plana-cro",
+    "tricot-cro",
+    "swimwear-sra",
+    "swimwear-cro",
+    "stwd-sra",
+    "stwd-cro",
+    "otro"
+   ],
+   "description": "Filtra las plantillas disponibles"
+  },
+  "project": {
+   "type": "object",
+   "required": [
+    "model"
+   ],
+   "properties": {
+    "model": {
+     "type": "string"
+    },
+    "style": {
+     "type": "string"
+    },
+    "season": {
+     "type": "string"
+    },
+    "supplier": {
+     "type": "string"
+    },
+    "template": {
+     "type": "string",
+     "description": "Nombre o id de plantilla; vacío = Estándar"
+    }
+   }
+  },
+  "open": {
+   "type": "string",
+   "description": "Abre una ficha existente (id o nombre) en lugar de crearla (requiere --profile)"
+  },
+  "colors": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [],
+    "properties": {
+     "code": {
+      "type": "string",
+      "description": "Código Inditex, p. ej. 800"
+     },
+     "name": {
+      "type": "string"
+     },
+     "hex": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+     },
+     "mode": {
+      "enum": [
+       "copy",
+       "empty"
+      ],
+      "description": "copy (por defecto) copia campos e imágenes del color actual"
+     }
+    },
+    "description": "Usa code (código Inditex) o hex (se elige el código más cercano y se propone el nombre en inglés)"
+   }
+  },
+  "sections": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "fields": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "hide": {
+      "type": "boolean"
+     },
+     "show": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "blocks": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "section"
+    ],
+    "properties": {
+     "section": {
+      "type": "string"
+     },
+     "trim": {
+      "enum": [
+       "Botón",
+       "Cremallera",
+       "Hilo",
+       "Otro"
+      ]
+     },
+     "name": {
+      "type": "string"
+     },
+     "fields": {
+      "type": "object",
+      "additionalProperties": {
+       "$ref": "#/definitions/valor"
+      }
+     },
+     "colors": {}
+    }
+   }
+  },
+  "fields": {
+   "type": "object",
+   "description": "{Sección:{Bloque:{Campo: valor}}}",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/definitions/valor"
+     }
+    }
+   }
+  },
+  "images": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "page",
+     "src"
+    ],
+    "properties": {
+     "page": {
+      "type": "string",
+      "description": "Hoja: Diseño, Sketch, Fabric, Lining, Trims…"
+     },
+     "src": {
+      "type": "string",
+      "description": "Ruta local, URL, data:URL o texto SVG"
+     }
+    }
+   }
+  },
+  "requireComplete": {
+   "type": "boolean",
+   "description": "Falla si faltan campos obligatorios"
+  },
+  "saveVersion": {
+   "type": "boolean"
+  },
+  "export": {
+   "type": "object",
+   "properties": {
+    "colors": {
+     "anyOf": [
+      {
+       "const": "all"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "lang": {
+     "enum": [
+      "es",
+      "en"
+     ]
+    },
+    "includeChanges": {
+     "type": "boolean"
+    },
+    "merge": {
+     "type": "boolean"
+    },
+    "pages": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "measures": {
+   "type": "object",
+   "description": "Tabla de medidas (sale como página «Medidas»)",
+   "properties": {
+    "family": {
+     "enum": [
+      "tshirt",
+      "hoodie",
+      "bikinitop",
+      "bikinibottom",
+      "pants"
+     ],
+     "description": "Carga los puntos de la familia con valores TO CONFIRM"
+    },
+    "unit": {
+     "enum": [
+      "cm",
+      "in"
+     ]
+    },
+    "sizes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "base": {
+     "type": "string",
+     "description": "Talla base (debe estar en sizes)"
+    },
+    "note": {
+     "type": "string"
+    },
+    "points": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "name"
+      ],
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       },
+       "tol": {
+        "type": "string"
+       },
+       "base": {
+        "type": "string",
+        "description": "Valor en la talla base (número o TO CONFIRM)"
+       },
+       "grade": {
+        "type": "string",
+        "description": "Lo que suma/resta cada talla"
+       },
+       "values": {
+        "type": "object",
+        "description": "Valores manuales por talla (anulan el cálculo)"
+       }
+      }
+     }
+    }
+   }
+  },
+  "fillMissing": {
+   "anyOf": [
+    {
+     "type": "boolean"
+    },
+    {
+     "type": "string"
+    }
+   ],
+   "description": "Rellena los campos obligatorios vacíos (por defecto con TO CONFIRM)"
+  }
  },
- "definitions": {"valor": {"anyOf": [{"type": ["string","number"]}, {"type": "object", "properties": {"value": {"type": ["string","number"]}, "status": {"enum": ["pending","approved","rejected","none"]}}}]}}
+ "definitions": {
+  "valor": {
+   "anyOf": [
+    {
+     "type": [
+      "string",
+      "number"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "value": {
+       "type": [
+        "string",
+        "number"
+       ]
+      },
+      "status": {
+       "enum": [
+        "pending",
+        "approved",
+        "rejected",
+        "none"
+       ]
+      }
+     }
+    }
+   ]
+  }
+ }
 }
 ```
 
 # Apéndice D — ejemplo completo
 
-Necesita una imagen `imagen-ejemplo.png` (cualquier PNG) junto al JSON; si no tienes una, quita el bloque `images`.
+Necesita `imagen-ejemplo.png` (cualquier PNG) junto al JSON; si no tienes una, quita el bloque `images`.
 
 ```json
 {
- "department": "tricot-sra",
+ "department": "swimwear-sra",
  "project": {
   "model": "TOP BIKINI EJEMPLO",
-  "season": "SS27",
-  "supplier": "ACME",
-  "template": "1º TRICOT"
+  "season": "TO CONFIRM",
+  "supplier": "TO CONFIRM",
+  "template": "Ficha completa"
  },
- "colors": [
-  {
-   "code": "800"
-  },
-  {
-   "code": "250"
-  }
- ],
  "fields": {
-  "Identificación": {
-   "Datos del producto": {
-    "Departamento": "Complementos SRA",
-    "Patrón": "37-59DHS"
-   }
-  },
   "Tejido": {
    "Fabric": {
-    "YARN": "Poliamida 80% Elastano 20%",
-    "GG": "12",
-    "KNIT STRUCTURE": {
-     "value": "Jersey",
-     "status": "approved"
-    }
+    "Referencia del tejido": "TO CONFIRM",
+    "Composición": "TO CONFIRM"
    }
   },
-  "Construcción y costuras": {
-   "Detalle de costura": {
-    "TIPO LINKING": "Linking plano"
+  "Gráficos": {
+   "Print": {
+    "Técnica": "Screen print",
+    "Colores del estampado": "2 colors"
    }
   }
  },
  "blocks": [
   {
    "section": "Trims",
-   "trim": "Botón",
-   "name": "Botón nácar",
+   "trim": "Cremallera",
+   "name": "Zip",
    "fields": {
-    "Tamaño": "15 mm",
-    "Acabado": "Mate"
+    "Cantidad": "1"
    }
   }
  ],
+ "measures": {
+  "family": "bikinitop",
+  "unit": "cm",
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L"
+  ],
+  "base": "S",
+  "points": [
+   {
+    "name": "Triangle height (side)",
+    "tol": "±1",
+    "base": "16",
+    "grade": "0.8"
+   },
+   {
+    "name": "Neck tie length",
+    "tol": "±1",
+    "base": "TO CONFIRM"
+   }
+  ]
+ },
  "images": [
   {
    "page": "Sketch",
    "src": "imagen-ejemplo.png"
   }
  ],
+ "colors": [
+  {
+   "hex": "#1f3a5f"
+  },
+  {
+   "code": "250"
+  }
+ ],
+ "fillMissing": "TO CONFIRM",
  "export": {
   "colors": "all",
   "lang": "en",
@@ -763,3 +1178,74 @@ Necesita una imagen `imagen-ejemplo.png` (cualquier PNG) junto al JSON; si no ti
  }
 }
 ```
+
+# Apéndice E — skill del agente (Claude / ChatGPT)
+
+# Ficha técnica Pull&Bear — skill del agente
+
+Objetivo: una ficha **correcta en contenido** (nada inventado), **nítida** (imágenes a resolución alta, sin reducir) y **rápida** (un solo paso de montaje, sin simular clics). Una ficha = **una prenda**.
+
+## 0. Antes de empezar (pide solo lo que falte)
+Brief mínimo: **prenda y referencia/modelo**, **colores** (nombre/hex o código Inditex), **departamento** (si no lo dicen: `otro`), qué **hojas** llevan imagen (Diseño, Sketch, Fabric, Trims, Print…), si hay **medidas** (y si el usuario las autoriza).
+- Conjunto (top + bottom): **una ficha por prenda**; encadena la biblioteca (ver §5).
+- Plantilla por defecto: **«Ficha completa»** (Sketch «Descripción / medidas», Trims con Tipo/Referencia/Medida/Cantidad/Proveedor, Print con Rapport y Colores del estampado). Si el departamento tiene plantilla propia (p. ej. «1º TRICOT» en Tricot SRA), úsala solo si lo piden.
+- Departamentos: pacific-sra, prenda-exterior-sra, plana-sra, denim-sra, tricot-sra, circular-sra, complementos-sra, complementos-cro, denim-cro, circular-cro, plana-cro, tricot-cro, **swimwear-sra/cro, stwd-sra/cro, otro**.
+
+## 1. Pixia (generar las imágenes)
+Ajustes **siempre**: **Resolution 4K** (el 1K sale borroso en el PDF), modelo **NANO BANANA 3**, aspecto **3:2**.
+- **Lanza varios prompts seguidos sin esperar a cada imagen** (borrar con ×, escribir, Enter). Después descarga todas.
+- Las descargas a 4K tardan **20–30 s** en aparecer en Descargas: **espera y lista la carpeta antes de repetir un clic** (si no, se duplican).
+- No pidas permiso para descargar imágenes de Pixia si la petición ya lo implica.
+- Con el navegador integrado **no se pueden subir fotos de referencia** a Pixia: genera desde una **descripción muy detallada** y pide al usuario una vía para adjuntar referencias si hacen falta.
+- Prompts que funcionan:
+  - **Plano**: «dibujo en plano», contorno negro sobre blanco, **delantero a la izquierda y espalda a la derecha**.
+  - **Tejido**: foto de tejido con **una esquina doblada**.
+  - **Trims**: **flat-lay** con fondo **#F1F2F7**.
+  - **Gráficos**: arte plano de **2 colores**.
+- **Recorta los planos al contenido** antes de acotar y **no los reduzcas** (mantén 2400–3200 px). Fotos y tejidos: **JPEG q88–90 a ~2400 px**.
+
+## 2. Montaje (un solo paso)
+Escribe un `spec.json` (formato en `agent/spec.schema.json`; ejemplo en `agent/examples/ejemplo-top-bikini.json`) y ejecútalo:
+```
+python3 agent/ficha_agent.py check  spec.json                       # valida sin abrir Chrome
+python3 agent/ficha_agent.py run    spec.json --out salida/ --profile .fichas --preview
+```
+Alternativas equivalentes: botón **{ }** «Importar ficha desde JSON» de la pantalla de fichas (pega el JSON, añade las imágenes con el mismo nombre) o `Ficha-tecnica-PullBear.html#spec=<base64url>&run=1`.
+- **Orden de la herramienta** (lo hace `apply` solo): contenido → imágenes → **colores al final** (cada color nuevo copia campos e imágenes del primero). No hagas lo contrario.
+- La herramienta **espera a cada imagen** (evento `pb:image-ready`) y **comprime** (JPEG/WebP, máx. 3200 px). No hace falta que reduzcas nada.
+- Colores: `{"hex":"#1f3a5f"}` elige el **código Inditex más cercano** y propone el **nombre en inglés**; o `{"code":"800"}`. Ficha **en inglés** (`export.lang:"en"`).
+- Cabecera: temporada, proveedor, composición, Pantone y gramaje → **«TO CONFIRM»** (`"fillMissing":"TO CONFIRM"` rellena los obligatorios vacíos sin lanzar el aviso).
+- PDF: por defecto exporta **el PDF del primer color** (`export.colors:"first"`); usa `"all"` + `"merge":true` solo si lo piden.
+
+## 3. Contenido y criterio
+- **Inventa solo lo que el usuario autorice** (p. ej. medidas) y márcalo **«TO CONFIRM»**. Todo lo demás (temporada, proveedor, composición, Pantone, gramaje, referencias) va **«TO CONFIRM»**.
+- **Medidas**: `measures:{family:"tshirt|hoodie|bikinitop|bikinibottom|pants", unit:"cm", sizes:[…], base:"M", points:[{name,tol,base,grade}]}`. Sin autorización: deja los puntos de la familia con base «TO CONFIRM». Con autorización: valor de la talla base + gradación; las demás tallas se calculan.
+- Solo caracteres latinos en los textos (el PDF sustituye emoji/CJK por «?»).
+- Nada de datos de otra prenda ni «de ejemplo».
+
+## 4. Verificación (obligatoria)
+`--preview` guarda **un PNG por página** del PDF. **Mira cada página** (miniatura) antes de entregar y comprueba:
+imagen nítida y completa · nada cortado · textos legibles en inglés · «TO CONFIRM» donde corresponde · página de Medidas con la tabla · número de páginas esperado (las hojas vacías no salen) · mismo número de versión en todas las páginas.
+Si algo no cuadra: corrige el spec y repite (el informe trae `error` y `hint` con las opciones válidas; no adivines nombres).
+
+## 5. Entrega
+- **Biblioteca única**: usa siempre el **mismo `--profile`** para todas las fichas. Al terminar: `python3 agent/ficha_agent.py backup --profile .fichas --out entrega/` → **un único `Fichas-tecnicas-copia-AAAA-MM-DD.json`**. Recuerda al usuario **guardarlo sobre la copia anterior en la misma carpeta**.
+- Para encadenar (p. ej. top → bottom): `python3 agent/ficha_agent.py merge copia.json --profile .fichas` (**fusiona**, no pisa).
+- En el navegador del usuario: «Copia de seguridad → Restaurar copia → **Fusionar**» (no «Sustituir todo»).
+
+## 6. Estado y límites
+- Si pasa **un minuto sin novedades**, da un mensaje corto de estado.
+- Si no puedes ejecutar Chrome/Python: entrega el `spec.json`, las imágenes y la orden exacta; **no finjas** haber generado el PDF.
+- Fallos conocidos: ver `docs/AGENTE-API.md` (§Límites).
+
+## Checklist de entrega
+- [ ] Una ficha por prenda; referencia correcta.
+- [ ] Pixia en 4K / NANO BANANA 3 / 3:2; planos recortados, sin reducir (2400–3200 px); fotos JPEG q88–90 ~2400 px.
+- [ ] Descargas listadas (sin duplicados).
+- [ ] `check` sin errores; `run` con `ok:true` y `validation.complete:true`.
+- [ ] Ficha en inglés; colores por código Inditex más cercano con nombre en inglés; imágenes en todos los colores.
+- [ ] Nada inventado salvo lo autorizado; todo lo demás «TO CONFIRM».
+- [ ] Medidas: familia correcta, talla base, tolerancias; autorizadas o «TO CONFIRM».
+- [ ] Revisadas **todas** las páginas del PDF (previews).
+- [ ] Biblioteca única `.json` generada y recordado guardarla sobre la anterior.
+- [ ] Mensaje final: qué se creó, qué queda «TO CONFIRM», qué se necesita del usuario.
