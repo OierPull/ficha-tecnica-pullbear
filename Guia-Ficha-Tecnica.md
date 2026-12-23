@@ -8,7 +8,7 @@
 | `Guia-Ficha-Tecnica.md` | Esta guía: arquitectura, capacidades, API para agentes, **skill del agente**, reglas y el script de automatización. |
 | `Guia-Ficha-Tecnica.pdf` | La misma guía en PDF. |
 
-Build descrita: **22-dic-c**. La interfaz de las personas no cambia salvo lo indicado en «Novedades»; la API de agentes es aditiva.
+Build descrita: **22-dic-d**. La interfaz de las personas no cambia salvo lo indicado en «Novedades»; la API de agentes es aditiva.
 
 ---
 
@@ -34,7 +34,7 @@ Hay dos trabajos distintos; identifica cuál te piden.
 
 # 1. Qué es y qué hace
 
-Estado a la build **22-dic-b**. Probado con 30 pruebas de extremo a extremo en Chrome (no incluidas en este paquete).
+Estado a la build **22-dic-b**. Probado con 31 pruebas de extremo a extremo en Chrome (no incluidas en este paquete).
 
 ## Pantalla de fichas (portal)
 | Herramienta | Qué hace | Notas |
@@ -67,6 +67,14 @@ Estado a la build **22-dic-b**. Probado con 30 pruebas de extremo a extremo en C
 | Exportar | Páginas seleccionables, por color, **o todos los colores en un solo PDF**; idioma del PDF (ES/EN) |
 | Diseño | Cabecera con color y versión, estado de cada campo, «Sin especificar» en vacíos, numeración y enlaces |
 | Hoja de cambios | Opcional: resumen minimalista V anterior › V actual (puntos de color, miniaturas antes→ahora, texto tachado, «p. N» con enlace; imágenes idénticas se agrupan ×N) |
+
+## Novedades 22-dic-d
+| Herramienta | Qué hace |
+|---|---|
+| Añadir página | Siempre queda justo después de la página donde pulsas «+» (también tras Diseño y con plantillas con orden propio) |
+| Eliminar página | Papelera en todas las hojas (menos Diseño); resuelve la página por su id, reintenta si no se aplicó y avisa (Cmd/Ctrl+Z la recupera) |
+| Ordenar páginas | Flechas ◀ ▶ en la etiqueta de cada hoja y botón «Ordenar páginas» (cabecera): seleccionar (Mayús/Ctrl para varias), mover con flechas o arrastrar; «Orden original». El PDF sigue ese orden |
+| Todos los colores | Al terminar la descarga se guarda la versión de CADA color exportado y todos pasan a la siguiente (V1 → V2); la hoja de cambios sale por color |
 
 ## Novedades 22-dic-b
 | Herramienta | Qué hace |
@@ -361,7 +369,7 @@ Anotaciones numeradas ligadas a bloques, dibujo de formas, edición de trazos SV
 
 ---
 
-# 5. Novedades de la build 22-dic-c (respecto a la 22-dic-a)
+# 5. Novedades de la build 22-dic-d (respecto a la 22-dic-a)
 Tabla de medidas · importación JSON · fusionar copias · imágenes comprimidas con evento «imagen lista» · colores por hex con código Inditex más cercano y nombre en inglés · mesa de imágenes por color (se copia al añadir color) · departamentos Swimwear/STWD/Otro · plantilla «Ficha completa» · versión única y PDF multicolor siempre en inglés (corregido un fallo: el segundo color salía a medias en español) · CLI: `check`, `--preview`, `backup`, `merge` · skill reescrita.
 
 ## Lo que ya existía y conviene saber
