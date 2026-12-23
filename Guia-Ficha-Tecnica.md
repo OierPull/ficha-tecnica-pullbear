@@ -8,7 +8,7 @@
 | `Guia-Ficha-Tecnica.md` | Esta guía: arquitectura, capacidades, API para agentes, **skill del agente**, reglas y el script de automatización. |
 | `Guia-Ficha-Tecnica.pdf` | La misma guía en PDF. |
 
-Build descrita: **22-dic-d**. La interfaz de las personas no cambia salvo lo indicado en «Novedades»; la API de agentes es aditiva.
+Build descrita: **22-dic-e**. La interfaz de las personas no cambia salvo lo indicado en «Novedades»; la API de agentes es aditiva.
 
 ---
 
@@ -369,7 +369,7 @@ Anotaciones numeradas ligadas a bloques, dibujo de formas, edición de trazos SV
 
 ---
 
-# 5. Novedades de la build 22-dic-d (respecto a la 22-dic-a)
+# 5. Novedades de la build 22-dic-e (respecto a la 22-dic-a)
 Tabla de medidas · importación JSON · fusionar copias · imágenes comprimidas con evento «imagen lista» · colores por hex con código Inditex más cercano y nombre en inglés · mesa de imágenes por color (se copia al añadir color) · departamentos Swimwear/STWD/Otro · plantilla «Ficha completa» · versión única y PDF multicolor siempre en inglés (corregido un fallo: el segundo color salía a medias en español) · CLI: `check`, `--preview`, `backup`, `merge` · skill reescrita.
 
 ## Lo que ya existía y conviene saber
